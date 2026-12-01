@@ -1,5 +1,4 @@
-import { PhaseStub } from "../components/ui/PhaseStub";
-export const metadata = { title: "Your attention, where it matters. · Glowleaf" };
-export default function Page() {
-  return <PhaseStub eyebrow="Escalations" title="Your attention, where it matters." subtitle="Requests the desk will never decide on its own." phase={5} />;
-}
+import { Suspense } from "react";
+import { EscalationCentre } from "../components/escalations/EscalationCentre";
+export const metadata = { title: "Escalations · Glowleaf" };
+export default function Page() { return <Suspense><EscalationCentre /></Suspense>; }
