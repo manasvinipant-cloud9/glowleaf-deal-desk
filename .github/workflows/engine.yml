@@ -1,0 +1,30 @@
+name: Engine
+# Drains leftover queue items and runs timers with the same code the API uses.
+on:
+  repository_dispatch:
+    types: [process]
+  schedule:
+    - cron: "3-59/5 * * * *"   # best effort; the external pinger is the reliable timer
+  workflow_dispatch:
+concurrency:
+  group: engine
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npm run engine   # logs ids, states and counts only
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          REPLY_TO_ADDRESS: ${{ secrets.REPLY_TO_ADDRESS }}
+          EMAIL_MODE: ${{ secrets.EMAIL_MODE }}
+          LIVE_SEND_ALLOWLIST: ${{ secrets.LIVE_SEND_ALLOWLIST }}
