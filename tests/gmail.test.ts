@@ -36,12 +36,15 @@ describe("Gmail OAuth adapter", () => {
       g1: { id: "g1", payload: { headers: [{ name: "From", value: "creator1@example.com" }, { name: "Subject", value: "Re: [INV-001] Glowleaf" }, { name: "Message-ID", value: "<c1@x>" }], mimeType: "text/plain", body: { data: enc("can we do 12k") } } },
       g2: { id: "g2", payload: { headers: [{ name: "From", value: "news@spam.com" }, { name: "Subject", value: "Big sale" }], mimeType: "text/plain", body: { data: enc("buy now") } } },
     };
+    // the invite we sent also sits in this inbox (sender == recipient): it must be ignored, not read as a reply
+    const ourId = (await q("select message_id_header from messages where direction='OUT' and kind='INVITE' limit 1")).rows[0].message_id_header;
+    msgs.g3 = { id: "g3", payload: { headers: [{ name: "From", value: "creator1@example.com" }, { name: "Subject", value: "[INV-001] Glowleaf invite" }, { name: "Message-ID", value: ourId }], mimeType: "text/plain", body: { data: enc("Reply YES to confirm") } } };
     const modified: string[] = [];
     vi.stubGlobal("fetch", vi.fn(async (url: string, init?: any) => {
       const u = String(url);
       const ok = (o: unknown) => new Response(JSON.stringify(o), { status: 200 });
       if (u.includes("oauth2.googleapis.com")) return ok({ access_token: "at", expires_in: 3600 });
-      if (u.includes("/messages?q=")) return ok({ messages: [{ id: "g1" }, { id: "g2" }] });
+      if (u.includes("/messages?q=")) return ok({ messages: [{ id: "g3" }, { id: "g1" }, { id: "g2" }] });
       if (u.includes("/modify")) { modified.push(u.split("/messages/")[1].split("/")[0]); return ok({}); }
       const id = /messages\/(g\d)/.exec(u)?.[1];
       if (id) return ok(msgs[id]);

@@ -85,9 +85,9 @@ export function parseInbox(msg: any): InboxMail {
     messageId: header(msg, "Message-ID"), inReplyTo: header(msg, "In-Reply-To"), references: header(msg, "References") };
 }
 
-/** Unread inbox messages from the last 3 days that are not from us. */
+/** Unread inbox messages from the last 3 days. Messages we sent to ourselves are filtered out by Message-ID in the engine. */
 export async function gmailListUnread(max = 25): Promise<string[]> {
-  const j = await gfetch(`/messages?q=${encodeURIComponent("in:inbox is:unread newer_than:3d -from:me")}&maxResults=${max}`);
+  const j = await gfetch(`/messages?q=${encodeURIComponent("in:inbox is:unread newer_than:3d")}&maxResults=${max}`);
   return (j.messages ?? []).map((m: any) => m.id as string);
 }
 export async function gmailGet(id: string): Promise<InboxMail> { return parseInbox(await gfetch(`/messages/${id}?format=full`)); }

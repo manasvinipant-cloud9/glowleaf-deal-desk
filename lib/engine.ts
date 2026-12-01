@@ -386,6 +386,12 @@ export async function pollInbox(): Promise<number> {
     const seen = await q("select 1 from processed_webhooks where provider_id=$1", [`gmail:${id}`]);
     if (seen.rows.length) { await gmailMarkRead(id).catch(() => {}); continue; }
     const m = await gmailGet(id);
+    // Our own outbound mail can land in this inbox (a creator who is the sender, or the manager copy): never treat it as a reply.
+    if (m.messageId && (await q("select 1 from messages where direction='OUT' and message_id_header=$1 limit 1", [m.messageId])).rows.length) {
+      await q("insert into processed_webhooks (provider_id) values ($1) on conflict do nothing", [`gmail:${id}`]);
+      await gmailMarkRead(id).catch(() => {});
+      continue;
+    }
     const refs = [m.inReplyTo, ...(m.references ? m.references.split(/\s+/) : [])].filter(Boolean) as string[];
     const ours = /\[INV-[A-Za-z0-9_-]+\]/i.test(m.subject) || (refs.length > 0 && (await q("select 1 from messages where direction='OUT' and message_id_header = any($1) limit 1", [refs])).rows.length > 0);
     if (!ours) { await q("insert into processed_webhooks (provider_id) values ($1) on conflict do nothing", [`gmail:${id}`]); continue; }
