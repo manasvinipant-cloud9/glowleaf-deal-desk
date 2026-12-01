@@ -3,6 +3,7 @@ import { Bell, CheckCircle2, Clock, Flag, Handshake, MailWarning, MessageSquare 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { deriveNotifications, type NotifType } from "../data/derive";
+import { usePrefs } from "../data/prefs";
 import { useWorkspace } from "../data/WorkspaceProvider";
 
 const ICON: Record<NotifType, typeof Bell> = { reply: MessageSquare, confirmed: CheckCircle2, negotiated: Handshake, escalation: Flag, failure: MailWarning, complete: CheckCircle2, deadline: Clock };
@@ -19,7 +20,8 @@ const ago = (iso: string) => {
 
 export function Notifications() {
   const { details } = useWorkspace();
-  const items = useMemo(() => deriveNotifications(details), [details]);
+  const [prefs] = usePrefs();
+  const items = useMemo(() => deriveNotifications(details).filter((n) => prefs.notif[n.type] !== false), [details, prefs.notif]);
   const [open, setOpen] = useState(false);
   const [read, setRead] = useState<Set<string>>(new Set());
   const root = useRef<HTMLDivElement>(null);

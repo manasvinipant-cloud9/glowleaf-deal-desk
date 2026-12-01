@@ -1,5 +1,4 @@
-import { PhaseStub } from "../components/ui/PhaseStub";
+import { Suspense } from "react";
+import { ReportsPage } from "../components/reports/ReportsPage";
 export const metadata = { title: "Reports · Glowleaf" };
-export default function Page() {
-  return <PhaseStub eyebrow="Analytics" title="Reports" subtitle="Outcomes, savings and response times across your campaigns." phase={6} />;
-}
+export default function Page() { return <Suspense><ReportsPage /></Suspense>; }

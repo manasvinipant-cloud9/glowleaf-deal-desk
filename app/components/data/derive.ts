@@ -9,7 +9,7 @@ export interface InviteRow {
   uid: string; batch_id: string; invite_id: string; creator_id: string; creator_name: string; creator_email: string; niche: string | null;
   standard_fee: number; campaign: string; deliverables: string; post_deadline: string; manager_email: string; state: string;
   current_offer: number | null; final_fee: number | null; rounds: number; max_offered: boolean; highest_ask: number | null;
-  opted_out: boolean; keen: boolean; reason: string | null; invited_at: string | null; last_outbound_at: string | null; last_inbound_at: string | null;
+  opted_out: boolean; keen: boolean; reason: string | null; invited_at: string | null; first_reply_at: string | null; last_outbound_at: string | null; last_inbound_at: string | null;
   reminder_count: number; closed_at: string | null;
 }
 export interface MessageRow { id: string; invite_uid: string | null; batch_id: string; direction: "IN" | "OUT"; kind: string; to_email: string | null; from_email: string | null; subject: string | null; body_text: string | null; delivery: string | null; created_at: string }

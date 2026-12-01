@@ -1,5 +1,4 @@
-import { PhaseStub } from "../components/ui/PhaseStub";
+import { Suspense } from "react";
+import { SettingsPage } from "../components/settings/SettingsPage";
 export const metadata = { title: "Settings · Glowleaf" };
-export default function Page() {
-  return <PhaseStub eyebrow="Workspace" title="Settings" subtitle="Account, email connection status, notifications and campaign preferences." phase={6} />;
-}
+export default function Page() { return <Suspense><SettingsPage /></Suspense>; }

@@ -1,6 +1,7 @@
 "use client";
 import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, Gauge, Loader2, PiggyBank, Upload, Zap } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePrefs } from "../data/prefs";
 import { useWorkspace } from "../data/WorkspaceProvider";
 import { plural } from "../format";
 import { ConfirmDialog } from "../ui/Dialog";
@@ -35,6 +36,8 @@ export function UploadPanel() {
   const [confirm, setConfirm] = useState(false);
   const [launched, setLaunched] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const [prefs, , prefsReady] = usePrefs();
+  useEffect(() => { if (!prefsReady) return; setMode(prefs.defaultMode); setEmail(prefs.managerEmail); setSlots(prefs.creatorsRequired); }, [prefsReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const body = (f: File) => { const fd = new FormData(); fd.set("file", f); return fd; };
   const reset = () => { setFile(null); setStage("idle"); setErrors([]); setPreview(null); setSummary(null); setLaunched(null); if (input.current) input.current.value = ""; };
