@@ -18,12 +18,28 @@ async function makeNeon(url: string): Promise<Backend> {
   const pool = new Pool({ connectionString: url, max: 5 });
   const wrap = (c: { query: (s: string, p?: unknown[]) => Promise<any> }): Q => ({
     async query(sql, params) {
-      const r = await c.query(sql, params as any);
-      return { rows: r.rows, rowCount: r.rowCount ?? r.rows.length };
+      let r = await c.query(sql, params as any);
+      if (Array.isArray(r)) r = r[r.length - 1]; // a multi-statement string returns one result per statement
+      return { rows: r.rows ?? [], rowCount: r.rowCount ?? (r.rows ?? []).length };
     },
   });
   return {
     ...wrap(pool),
+    /** Runs the idempotent schema under an advisory lock so concurrent cold starts do not race. */
+    async exec(sql: string) {
+      const client = await pool.connect();
+      try {
+        await client.query("begin");
+        await client.query("select pg_advisory_xact_lock(727274)");
+        await client.query(sql);
+        await client.query("commit");
+      } catch (e) {
+        await client.query("rollback").catch(() => {});
+        throw e;
+      } finally {
+        client.release();
+      }
+    },
     async tx(fn) {
       const client = await pool.connect();
       try {
