@@ -10,7 +10,7 @@ Source of truth: the build prompt (sections 0-17). Tick items as they finish.
 - [x] **M5** Timers, reminders, summary, GitHub Actions, `vercel.json` daily cron
 - [x] **M6** UI: Deal Desk, board, drawer, ROI, scorecard, simulator, outbox, how-it-works
 - [x] **M7** Hardening: concurrency, injection, Gemini-down, limits, accessibility
-- [ ] **M8** (docs done; final deploy check needs credentials) README, DEMO_SCRIPT, DECISIONS, final deploy check
+- [x] **M8** (docs done; live deploy on Vercel + Neon verified; CI and engine workflows green) README, DEMO_SCRIPT, DECISIONS, final deploy check
 
 ## Blocked on the owner (credentials)
 Neon URL, Google OAuth client id/secret + refresh token, GitHub repo + dispatch token, official test example. (Gemini key found locally.)
