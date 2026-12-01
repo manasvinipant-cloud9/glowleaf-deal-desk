@@ -143,6 +143,11 @@ describe("safety", () => {
     const r = await deliver({ to: i.creator_email, subject: "x", text: "y", kind: "REMINDER", inviteUid: i.uid, batchId: b });
     expect(r.delivery).toBe("SKIPPED_SUPPRESSED");
   });
+  it("strips a quote header that Gmail wrapped over two lines", async () => {
+    const { stripQuoted } = await import("../lib/text");
+    const raw = "Hey, I want to further negotiate on the budget.\n\n\nOn Tue, Dec 1, 2026 at 3:25 PM Glowleaf Partnerships <\nmanasvini_pant@pg27.mesaschool.co> wrote:\n\n> Hi, our offer is ₹10,000.";
+    expect(stripQuoted(raw)).toBe("Hey, I want to further negotiate on the budget.");
+  });
   it("strips quoted history before classifying", async () => {
     gem.mockResolvedValue(null);
     const b = await start();
