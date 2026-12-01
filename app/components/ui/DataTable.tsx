@@ -7,8 +7,8 @@ export interface Column<T> {
 }
 
 /** Sortable, paginated table. Searching and filtering are done by the page before rows arrive. */
-export function DataTable<T>({ columns, rows, rowKey, pageSize = 8, empty, caption, initialSort }: {
-  columns: Column<T>[]; rows: T[]; rowKey: (r: T) => string; pageSize?: number; empty: ReactNode; caption: string; initialSort?: { key: string; dir: "asc" | "desc" };
+export function DataTable<T>({ columns, rows, rowKey, pageSize = 8, empty, caption, initialSort, minWidth = 640 }: {
+  columns: Column<T>[]; rows: T[]; rowKey: (r: T) => string; pageSize?: number; empty: ReactNode; caption: string; initialSort?: { key: string; dir: "asc" | "desc" }; minWidth?: number;
 }) {
   const [sort, setSort] = useState<{ key: string; dir: "asc" | "desc" } | null>(initialSort ?? null);
   const [page, setPage] = useState(0);
@@ -25,7 +25,7 @@ export function DataTable<T>({ columns, rows, rowKey, pageSize = 8, empty, capti
   return (
     <div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] text-left text-[15px]">
+        <table style={{ minWidth }} className="w-full text-left text-[15px]">
           <caption className="sr-only">{caption}</caption>
           <thead className="text-[13px] text-muted">
             <tr>{columns.map((c) => {

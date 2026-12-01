@@ -1,5 +1,4 @@
-import { PhaseStub } from "../components/ui/PhaseStub";
+import { Suspense } from "react";
+import { NegotiationCentre } from "../components/negotiations/NegotiationCentre";
 export const metadata = { title: "Negotiations · Glowleaf" };
-export default function Page() {
-  return <PhaseStub eyebrow="Operations" title="Negotiations" subtitle="Every offer, request and agreement, checked against the approved limits." phase={4} />;
-}
+export default function Page() { return <Suspense><NegotiationCentre /></Suspense>; }

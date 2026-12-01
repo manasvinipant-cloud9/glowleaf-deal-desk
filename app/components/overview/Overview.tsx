@@ -86,7 +86,7 @@ export function Overview() {
       <Dropdown label={`Actions for ${r.name}`} width={220} trigger={<MoreHorizontal size={18} strokeWidth={1.75} aria-hidden />} items={[
         { key: "d", label: <span className="flex items-center gap-2"><Eye size={15} strokeWidth={1.75} aria-hidden />View details</span>, href: `/campaigns/${r.id}` },
         { key: "c", label: <span className="flex items-center gap-2"><Inbox size={15} strokeWidth={1.75} aria-hidden />View conversation</span>, href: `/outbox?batch=${r.id}` },
-        { key: "n", label: <span className="flex items-center gap-2"><Handshake size={15} strokeWidth={1.75} aria-hidden />View negotiation</span>, href: `/negotiations?batch=${r.id}` },
+        { key: "n", label: <span className="flex items-center gap-2"><Handshake size={15} strokeWidth={1.75} aria-hidden />View negotiation</span>, href: `/negotiations?campaign=${r.id}` },
         { key: "x", label: <span className="flex items-center gap-2"><Download size={15} strokeWidth={1.75} aria-hidden />Export CSV</span>, separatorBefore: true, onSelect: () => exportCampaign(r.id) },
       ]} />) },
   ];

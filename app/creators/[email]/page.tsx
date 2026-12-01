@@ -1,3 +1,7 @@
-import { PhaseStub } from "../../components/ui/PhaseStub";
+import { Suspense } from "react";
+import { CreatorProfile } from "../../components/creators/CreatorProfile";
 export const metadata = { title: "Creator · Glowleaf" };
-export default function Page() { return <PhaseStub eyebrow="Creator" title="Creator profile" subtitle="Profile, campaign history, negotiation history and the full conversation." phase={4} />; }
+export default async function Page({ params }: { params: Promise<{ email: string }> }) {
+  const { email } = await params;
+  return <Suspense><CreatorProfile email={email} /></Suspense>;
+}

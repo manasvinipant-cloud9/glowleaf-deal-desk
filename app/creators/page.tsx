@@ -1,5 +1,4 @@
-import { PhaseStub } from "../components/ui/PhaseStub";
+import { Suspense } from "react";
+import { CreatorsPage } from "../components/creators/CreatorsPage";
 export const metadata = { title: "Creators · Glowleaf" };
-export default function Page() {
-  return <PhaseStub eyebrow="Directory" title="Creators" subtitle="Everyone you have invited, with their fees, history and conversations." phase={4} />;
-}
+export default function Page() { return <Suspense><CreatorsPage /></Suspense>; }
