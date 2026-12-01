@@ -33,3 +33,5 @@ export async function getJson<T = any>(url: string, init?: RequestInit): Promise
   try { body = await r.json(); } catch { /* not json */ }
   return { status: r.status, body };
 }
+
+export const plural = (n: number, word: string, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;

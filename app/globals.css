@@ -1,43 +1,93 @@
 @import "tailwindcss";
 
+/* Glowleaf design tokens. Defined once; every component uses these. */
 :root {
-  --surface: #fbf9f4;
-  --surface-2: #f1ede3;
-  --text: #1f2a24;
-  --text-muted: #5b675f;
-  --accent: #1f5a43;
+  --ivory: #f8f6f0;
+  --cream: #f0ebdd;
+  --beige: #dcd3c1;
+  --sage: #91a895;
+  --sage-soft: #dce6dd;
+  --sage-ink: #2f4a38;
+  --forest: #174d39;
+  --forest-deep: #103d2d;
+  --charcoal: #202820;
+
+  --surface: var(--ivory);
+  --surface-2: var(--cream);
+  --surface-raised: #fffdf8;
+  --text: var(--charcoal);
+  --text-muted: #566258;
+  --accent: var(--forest);
+  --accent-hover: var(--forest-deep);
   --on-accent: #ffffff;
+  --border: var(--beige);
+  --border-soft: #e9e2d2;
+
   --success: #245c3c; --success-bg: #e1f0e5;
   --warning: #7a4f08; --warning-bg: #f7ecd3;
-  --danger: #9c3425; --danger-bg: #f8e3de;
-  --info: #24557f; --info-bg: #e1ecf5;
-  --neutral: #4a5550; --neutral-bg: #eef0ea;
-  --border: #ddd6c7;
+  --danger: #9c3425;  --danger-bg: #f8e3de;
+  --info: #24557f;    --info-bg: #e1ecf5;
+  --neutral: #4a5550; --neutral-bg: #eceee6;
+
   --radius: 10px;
+  --shadow-pop: 0 8px 28px -10px rgba(16, 61, 45, 0.25), 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+  --glass: rgba(255, 253, 248, 0.95);
+  --glass-border: rgba(220, 211, 193, 0.9);
 }
 @theme inline {
-  --color-surface: var(--surface); --color-surface-2: var(--surface-2);
+  --color-surface: var(--surface); --color-surface-2: var(--surface-2); --color-raised: var(--surface-raised);
   --color-ink: var(--text); --color-muted: var(--text-muted);
   --color-accent: var(--accent); --color-on-accent: var(--on-accent);
-  --color-line: var(--border);
+  --color-line: var(--border); --color-line-soft: var(--border-soft);
+  --color-sage: var(--sage); --color-sage-soft: var(--sage-soft); --color-forest: var(--forest);
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-head), ui-serif, Georgia, serif;
 }
-html { background: var(--surface); }
-body { color: var(--text); font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif; font-size: 15px; line-height: 1.5; background: var(--surface); }
+
+html { background: var(--surface); scroll-padding-top: 120px; }
+body { color: var(--text); font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif; font-size: 15px; line-height: 1.5; background: var(--surface); -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { font-family: var(--font-head), ui-serif, Georgia, serif; font-weight: 600; letter-spacing: -0.01em; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.card { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
-.btn { display: inline-flex; align-items: center; gap: 8px; border-radius: var(--radius); padding: 10px 16px; font-weight: 600; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; min-height: 40px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+/* Surfaces */
+.card { background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.card-quiet { background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 20px; }
+.glass { background: var(--glass); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); border: 1px solid var(--glass-border); box-shadow: var(--shadow-pop); }
+
+/* Controls */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radius); padding: 9px 16px; font-weight: 600; border: 1px solid var(--border); background: var(--surface-raised); color: var(--text); cursor: pointer; min-height: 40px; transition: background .15s, border-color .15s, transform .1s; }
 .btn:hover { background: var(--surface-2); }
+.btn:active { transform: translateY(1px); }
 .btn-primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-.btn-primary:hover { background: #17463a; }
-.btn:disabled { opacity: .45; cursor: not-allowed; }
-.num { font-variant-numeric: tabular-nums; text-align: right; }
-.input { border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius); padding: 9px 12px; width: 100%; min-height: 40px; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-ghost { background: transparent; border-color: transparent; }
+.btn-sm { min-height: 34px; padding: 5px 12px; font-size: 14px; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.input { border: 1px solid var(--border); background: var(--surface-raised); border-radius: var(--radius); padding: 9px 12px; width: 100%; min-height: 40px; transition: border-color .15s; }
+.input:hover { border-color: var(--sage); }
 .label { font-size: 13px; color: var(--text-muted); display: block; margin-bottom: 4px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+.num { font-variant-numeric: tabular-nums; text-align: right; }
+.stat { font-family: var(--font-head), ui-serif, Georgia, serif; font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -0.02em; }
+
+/* Status tones */
 .tone-success { color: var(--success); background: var(--success-bg); }
 .tone-warning { color: var(--warning); background: var(--warning-bg); }
 .tone-danger { color: var(--danger); background: var(--danger-bg); }
 .tone-info { color: var(--info); background: var(--info-bg); }
 .tone-neutral { color: var(--neutral); background: var(--neutral-bg); }
+.tone-sage { color: var(--sage-ink); background: var(--sage-soft); }
+
+/* Motion: short, purposeful, and off for people who ask for less */
+@keyframes gl-fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes gl-pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes gl-shimmer { 100% { transform: translateX(100%); } }
+@keyframes gl-draw { from { stroke-dashoffset: var(--len, 400); } to { stroke-dashoffset: 0; } }
+@keyframes gl-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.page-in { animation: gl-fade-up .22s ease-out both; }
+.pop-in { animation: gl-pop .14s ease-out both; transform-origin: top; }
+.skeleton { position: relative; overflow: hidden; background: var(--border-soft); border-radius: 8px; }
+.skeleton::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent); animation: gl-shimmer 1.4s infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .page-in, .pop-in, .skeleton::after, .btn { animation: none !important; transition: none !important; }
+}
