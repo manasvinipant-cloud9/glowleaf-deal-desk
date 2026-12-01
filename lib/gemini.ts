@@ -7,7 +7,7 @@ let client: { key: string; ai: GoogleGenAI } | null = null;
 export async function geminiJson<T>(o: { system: string; prompt: string; schema: object; temperature: number }): Promise<T | null> {
   const c = cfg();
   if (!c.geminiKey) return null;
-  if (!client || client.key !== c.geminiKey) client = { key: c.geminiKey, ai: new GoogleGenAI({ apiKey: c.geminiKey }) };
+  if (!client || client.key !== c.geminiKey) client = { key: c.geminiKey, ai: new GoogleGenAI({ apiKey: c.geminiKey, apiVersion: "v1beta" }) };
   for (let attempt = 0; attempt < 2; attempt++) {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 15000);
@@ -25,7 +25,8 @@ export async function geminiJson<T>(o: { system: string; prompt: string; schema:
       });
       const text = res.text;
       if (text) return JSON.parse(text) as T;
-    } catch {
+    } catch (e) {
+      console.error("gemini call failed", String((e as Error).message).slice(0, 200)); // no prompt or reply text
       /* retry once, then fall back */
     } finally {
       clearTimeout(timer);

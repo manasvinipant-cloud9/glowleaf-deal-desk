@@ -11,7 +11,7 @@ export function cfg() {
   return {
     databaseUrl: e.DATABASE_URL || "",
     geminiKey: e.GEMINI_API_KEY || "",
-    geminiModel: e.GEMINI_MODEL || "gemini-flash-latest",
+    geminiModel: e.GEMINI_MODEL || "gemini-flash-lite-latest",
     googleClientId: e.GOOGLE_CLIENT_ID || "",
     googleClientSecret: e.GOOGLE_CLIENT_SECRET || "",
     googleRefreshToken: e.GOOGLE_REFRESH_TOKEN || "",

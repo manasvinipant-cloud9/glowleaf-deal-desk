@@ -21,7 +21,7 @@
 | D17 | The file-problem email goes to the uploader email (if given) and every valid manager email found in the file | Brief B12: tell the manager clearly |
 | D18 | Added `keen` and `time_offset_seconds` columns beyond the brief's schema | Dashboard "keen" tag and persistent time travel |
 | D19 | A reply from a creator whose invite is closed is stored and logged as `IGNORED`; the sender is never mailed | G19 |
-| D20 | The Gemini model default is `gemini-flash-latest`; set `GEMINI_MODEL` to pin one | Verify the exact name in AI Studio |
+| D20 | The Gemini model default is `gemini-flash-lite-latest`; set `GEMINI_MODEL` to pin one | Verify the exact name in AI Studio |
 | D21 | Email goes out and comes in through **Gmail over Google OAuth**, not Resend. A refresh token (scope `gmail.modify`) is held server side; replies are read by polling the inbox on every tick | Owner's decision. No login screen is added to the site |
 | D22 | Only unread inbox mail that has an `[INV-xxx]` tag or replies to a desk email is processed; everything else is marked seen and ignored | The mailbox may hold other mail; it must never enter the system |
-| D23 | Gemini key reused from an earlier project on this machine (`GEMINI_API_KEY`, model `gemini-flash-latest`) | Owner asked to reuse an existing key. Its quota is shared with that project |
+| D23 | Gemini key reused from an earlier project on this machine (`GEMINI_API_KEY`, model `gemini-flash-lite-latest` (the full Flash model took 30 to 40 s per email; Lite takes about 1 s)) | Owner asked to reuse an existing key. Its quota is shared with that project |
