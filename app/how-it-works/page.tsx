@@ -8,7 +8,7 @@ const ROWS: { actor: string; role: string; cells: (Cell | null)[] }[] = [
   { actor: "Neon", role: "Postgres database", cells: [null, { t: "Saves invites as PENDING" }, { n: 3, t: "Standard fee, thread, rounds, history. Max fee is read by the rules only, never sent to the AI" }, null, null, { n: 7, t: "Saves status, decision log, reply speed and reason" }] },
   { actor: "GitHub Actions", role: "Runs the rules script", cells: [null, null, null, { n: 4, t: "Checks the file, opt-out and closed invites. 6: the rules decide fee cap, 3-round limit and mode, then the output guard" }, null, null] },
   { actor: "Gemini API", role: "Reads and writes words only", cells: [null, null, null, null, { n: 5, t: "Drafts the invite, classifies the reply to JSON, writes the reply or escalation note" }, null] },
-  { actor: "Resend", role: "Email in and out", cells: [null, { t: "Receives creator replies (webhook)" }, null, null, null, { n: 8, t: "Sends invite, reply, reminder, ESCALATION and summary" }] },
+  { actor: "Gmail (Google OAuth)", role: "Email in and out", cells: [null, { t: "Creator replies are read from the inbox on every tick" }, null, null, null, { n: 8, t: "Sends invite, reply, reminder, ESCALATION and summary" }] },
   { actor: "Review gate", role: "Brand manager", cells: [null, null, null, null, null, { t: "Human gate: decides on exclusivity, ad reuse and anything outside the brief", gate: true }] },
 ];
 

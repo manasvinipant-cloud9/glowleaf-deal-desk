@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { Resend } from "resend";
 import { cfg } from "./config";
 import { q } from "./db";
+import { gmailConfigured, gmailSend } from "./gmail";
 
 export type Delivery = "SENT" | "SIMULATED" | "SKIPPED_SUPPRESSED" | "FAILED";
 export interface OutMail {
@@ -21,31 +21,23 @@ function domainOfFrom(): string {
   return m ? m[1] : "glowleaf.local";
 }
 
-let resend: { key: string; r: Resend } | null = null;
-
-/** Stores every email in `messages`. Sends live only when EMAIL_MODE=live, the domain is real and (if set) allow-listed. */
+/** Stores every email in `messages`. Sends live (Gmail API over OAuth) only when EMAIL_MODE=live, the domain is real and (if set) allow-listed. */
 export async function deliver(m: OutMail): Promise<{ delivery: Delivery; messageId: string; rowId: string }> {
   const c = cfg();
   const messageId = `<${randomUUID()}@${domainOfFrom()}>`;
   let delivery: Delivery = "SIMULATED";
   let providerId: string | null = null;
+  let finalMessageId = messageId;
   const to = m.to.trim().toLowerCase();
 
   const suppressed = m.inviteUid && (await isSuppressed(m.inviteUid, to));
   if (suppressed && m.kind !== "ERROR") delivery = "SKIPPED_SUPPRESSED";
   else if (c.emailMode === "live" && !isReservedDomain(to) && allowed(to)) {
     try {
-      if (!c.resendKey) throw new Error("no key");
-      if (!resend || resend.key !== c.resendKey) resend = { key: c.resendKey, r: new Resend(c.resendKey) };
-      const headers: Record<string, string> = { "Message-ID": messageId };
-      if (m.inReplyTo) headers["In-Reply-To"] = m.inReplyTo;
-      if (m.references) headers["References"] = m.references;
-      const res = await resend.r.emails.send({
-        from: c.mailFrom, to: [to], subject: m.subject, text: m.text, html: toHtml(m.text),
-        ...(c.replyTo ? { replyTo: c.replyTo } : {}), headers,
-      });
-      if (res.error) throw new Error(res.error.name);
-      providerId = res.data?.id ?? null;
+      if (!gmailConfigured()) throw new Error("gmail oauth not configured");
+      const res = await gmailSend({ from: c.mailFrom, to, subject: m.subject, text: m.text, html: toHtml(m.text), messageId, inReplyTo: m.inReplyTo, references: m.references });
+      providerId = res.id;
+      finalMessageId = res.messageId;
       delivery = "SENT";
     } catch (e) {
       console.error("send failed", m.kind, (e as Error).message); // no addresses or bodies in logs
@@ -56,9 +48,9 @@ export async function deliver(m: OutMail): Promise<{ delivery: Delivery; message
   const row = await q<{ id: string }>(
     `insert into messages (invite_uid,batch_id,direction,kind,to_email,from_email,subject,body_text,body_html,message_id_header,provider_id,delivery,created_at)
      values ($1,$2,'OUT',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) returning id`,
-    [m.inviteUid ?? null, m.batchId ?? null, m.kind, to, c.mailFrom, m.subject, m.text, toHtml(m.text), messageId, providerId, delivery, (m.now ?? new Date()).toISOString()],
+    [m.inviteUid ?? null, m.batchId ?? null, m.kind, to, c.mailFrom, m.subject, m.text, toHtml(m.text), finalMessageId, providerId, delivery, (m.now ?? new Date()).toISOString()],
   );
-  return { delivery, messageId, rowId: row.rows[0].id };
+  return { delivery, messageId: finalMessageId, rowId: row.rows[0].id };
 }
 
 function allowed(to: string) {

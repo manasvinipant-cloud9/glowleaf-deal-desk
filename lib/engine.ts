@@ -2,6 +2,7 @@ import { classifyReply } from "./classify";
 import { compose, subjectFor, type CreatorKind, type Facts } from "./compose";
 import { cfg } from "./config";
 import { q, withTx, type Q } from "./db";
+import { gmailConfigured, gmailGet, gmailListUnread, gmailMarkRead } from "./gmail";
 import { deliver } from "./mail";
 import { claimEvent, enqueue, finishEvent } from "./queue";
 import { decide, isTerminal, type Classification, type Decision } from "./rules";
@@ -213,7 +214,7 @@ async function processInbound(i: InboundInput): Promise<InboundResult> {
   const store = (inviteUid: string | null, batchId: string | null, kind: string, now: Date) =>
     q(`insert into messages (invite_uid,batch_id,direction,kind,to_email,from_email,subject,body_text,body_html,message_id_header,provider_id,delivery,created_at)
        values ($1,$2,'IN',$3,$4,$5,$6,$7,$8,$9,$10,'RECEIVED',$11)`,
-      [inviteUid, batchId, kind, cfg().replyTo || null, email, (i.subject || "").slice(0, 300), (i.text || "").slice(0, 20000), i.html?.slice(0, 40000) ?? null, i.message_id ?? null, i.provider_id ?? null, now.toISOString()]);
+      [inviteUid, batchId, kind, null, email, (i.subject || "").slice(0, 300), (i.text || "").slice(0, 20000), i.html?.slice(0, 40000) ?? null, i.message_id ?? null, i.provider_id ?? null, now.toISOString()]);
 
   if (!inv0) {
     await store(null, i.batch_id ?? null, "UNMATCHED", new Date());
@@ -304,8 +305,10 @@ export async function tick(o: TickOpts = {}) {
     await q(`update batches set time_offset_seconds = time_offset_seconds + $1 where status='RUNNING' ${o.batchId ? "and id=$2" : ""}`,
       o.batchId ? [Math.round(o.fastForwardSeconds), o.batchId] : [Math.round(o.fastForwardSeconds)]);
   }
+  let polled = 0;
+  try { polled = await pollInbox(); } catch (e) { console.error("inbox poll failed", (e as Error).message); }
   const batches = await q<Batch>(`select * from batches where status='RUNNING' ${o.batchId ? "and id=$1" : ""}`, o.batchId ? [o.batchId] : []);
-  const stats = { reminders: 0, no_response: 0, summaries: 0 };
+  const stats = { replies_polled: polled, reminders: 0, no_response: 0, summaries: 0 };
   for (const b of batches.rows) {
     const now = vnow(b);
     await sendInvites(b.id); // finishes anything a crashed upload left PENDING
@@ -375,16 +378,24 @@ export async function maybeSendSummary(batchId: string): Promise<boolean> {
 }
 
 // ---------- worker (GitHub Actions) ----------
-/** A queued webhook only holds the Resend email id; fetch the body now. */
-async function hydrate(p: any): Promise<InboundInput> {
-  if (!p?.__resend_email_id) return p;
-  const { Resend } = await import("resend");
-  const r = await new Resend(cfg().resendKey).emails.receiving.get(p.__resend_email_id);
-  if (r.error || !r.data) throw new Error("could not fetch received email");
-  const m = r.data;
-  const h = Object.fromEntries(Object.entries(m.headers ?? {}).map(([k, v]) => [k.toLowerCase(), String(v)]));
-  return { from: m.from, subject: m.subject ?? "", text: m.text ?? "", html: m.html ?? undefined, message_id: m.message_id ?? null,
-    in_reply_to: h["in-reply-to"] ?? null, references: h["references"] ?? null, provider_id: p.__resend_email_id };
+/** Reads new replies from the Gmail inbox (OAuth) and runs each through the same path as /api/inbound. */
+export async function pollInbox(): Promise<number> {
+  if (cfg().emailMode !== "live" || !gmailConfigured()) return 0;
+  let handled = 0;
+  for (const id of await gmailListUnread()) {
+    const seen = await q("select 1 from processed_webhooks where provider_id=$1", [`gmail:${id}`]);
+    if (seen.rows.length) { await gmailMarkRead(id).catch(() => {}); continue; }
+    const m = await gmailGet(id);
+    const refs = [m.inReplyTo, ...(m.references ? m.references.split(/\s+/) : [])].filter(Boolean) as string[];
+    const ours = /\[INV-[A-Za-z0-9_-]+\]/i.test(m.subject) || (refs.length > 0 && (await q("select 1 from messages where direction='OUT' and message_id_header = any($1) limit 1", [refs])).rows.length > 0);
+    if (!ours) { await q("insert into processed_webhooks (provider_id) values ($1) on conflict do nothing", [`gmail:${id}`]); continue; }
+    try {
+      await handleInbound({ from: m.from, subject: m.subject, text: m.text, html: m.html, message_id: m.messageId, in_reply_to: m.inReplyTo, references: m.references, provider_id: `gmail:${id}` });
+      await gmailMarkRead(id);
+      handled++;
+    } catch (e) { console.error("inbox message failed", id, (e as Error).message); }
+  }
+  return handled;
 }
 
 export async function dispatchWorker() {
@@ -410,7 +421,7 @@ export async function runWorker() {
     if (!ev) break;
     try {
       if (ev.type === "PROCESS_UPLOAD") await sendInvites(ev.payload.batch_id);
-      else if (ev.type === "PROCESS_REPLY") await handleInbound(await hydrate(ev.payload));
+      else if (ev.type === "PROCESS_REPLY") await handleInbound(ev.payload);
       else if (ev.type === "TICK") await tick();
       await finishEvent(ev.id, true);
     } catch (e) {

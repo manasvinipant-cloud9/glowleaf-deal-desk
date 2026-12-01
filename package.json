@@ -13,7 +13,8 @@
     "test": "vitest run",
     "migrate": "tsx scripts/migrate.ts",
     "engine": "tsx scripts/run-engine.ts",
-    "samples": "tsx scripts/make-sample-files.ts"
+    "samples": "tsx scripts/make-sample-files.ts",
+    "google-auth": "tsx scripts/google-auth.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.1",
@@ -23,7 +24,6 @@
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "resend": "6.41.0",
     "ws": "8.23.1",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "zod": "4.6.7"

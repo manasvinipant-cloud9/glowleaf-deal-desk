@@ -25,8 +25,8 @@ Simulates a creator reply (while `ALLOW_SIMULATED_REPLIES=true`).
 `action` is one of `CONFIRM COUNTER CLARIFY DECLINE ESCALATE OPT_OUT IGNORED UNMATCHED DUPLICATE QUEUED`.
 Matching: `In-Reply-To`/`References`, then `[INV-xxx]` plus sender (most recent open invite), then the sender's single open invite. Otherwise `UNMATCHED` (stored, never a crash). `batch_id` pins the batch when invite IDs are reused.
 
-## POST /api/webhooks/resend
-Resend `email.received` webhook. Signature verified, body fetched from Resend's received-email API, deduplicated by email id, then processed like `/api/inbound`. `401` bad signature, `503` not configured.
+## Real replies (no endpoint)
+Creator replies arrive in the Gmail inbox of the authorised account. Every tick (`POST /api/tick`, the GitHub Actions worker) reads new unread mail from the last 3 days, keeps only messages that carry an `[INV-xxx]` subject tag or reply to an email the desk sent, deduplicates by Gmail message id, processes them like `/api/inbound`, and marks them read.
 
 ## POST /api/tick
 Header `x-cron-secret: $CRON_SECRET` (or `Authorization: Bearer`). Body optional: `{ "fast_forward_seconds": 3000, "batch_id": "…" }`. Fast-forward is cumulative per batch and needs `ALLOW_TIME_TRAVEL=true`.

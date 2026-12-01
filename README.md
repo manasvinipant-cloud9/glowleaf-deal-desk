@@ -19,11 +19,11 @@ Six stages, one row per actor (the full grid is on the `/how-it-works` page):
 | Context | Standard fee, thread, rounds, history from Postgres. **Max fee is read by the rules only, never sent to the AI** | `db/schema.sql` |
 | Processing | File checks, opt-out, closed invites, fee cap, 3-round limit, mode, output guard. Plain code | `lib/rules.ts`, `lib/guard.ts` |
 | AI | Gemini drafts, classifies replies to JSON, writes wording. Never decides money or status | `lib/classify.ts`, `lib/compose.ts` |
-| Output | Resend sends; dashboard shows it; a human reads ESCALATION emails | `lib/mail.ts`, `app/` |
+| Output | Gmail API (OAuth) sends; dashboard shows it; a human reads ESCALATION emails | `lib/mail.ts`, `app/` |
 
 The engine (`lib/engine.ts`) is one TypeScript module called two ways with the same code: **inline** by the Vercel API routes (instant results), and by a **GitHub Actions** worker (`scripts/run-engine.ts`) that drains the queue and runs timers. A queue table with `FOR UPDATE SKIP LOCKED` makes each event run once; compare-and-set updates stop double reminders and double summaries.
 
-If Gemini is down or returns bad JSON the app falls back to deterministic heuristics and hand-written templates. If Resend is down the email is stored as `FAILED` and nothing crashes.
+If Gemini is down or returns bad JSON the app falls back to deterministic heuristics and hand-written templates. If Gmail is unavailable the email is stored as `FAILED` and nothing crashes.
 
 ## Run it locally
 ```bash
@@ -36,15 +36,15 @@ With no `DATABASE_URL` the app uses an in-memory Postgres, so nothing needs sett
 
 ## Environment variables
 See `.env.example`. Real values live only in Vercel and GitHub secrets. The repo is public: never commit them.
-Key ones: `DATABASE_URL`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `MAIL_FROM`, `REPLY_TO_ADDRESS`, `EMAIL_MODE`, `CRON_SECRET`, `GITHUB_REPO`, `GITHUB_DISPATCH_TOKEN`.
+Key ones: `DATABASE_URL`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`, `MAIL_FROM`, `EMAIL_MODE`, `CRON_SECRET`, `GITHUB_REPO`, `GITHUB_DISPATCH_TOKEN`.
 
 ## Deploy
 1. **GitHub:** push this repo as a public repo (`glowleaf-deal-desk`). Merge the work into `main`.
 2. **Neon:** create a project, copy the **pooled** connection string. Run `DATABASE_URL=… npm run migrate` (idempotent).
-3. **Vercel:** import the repo. Set every production env var from `.env.example` (`EMAIL_MODE=live` only once Resend is verified). Deploys happen on every push.
-4. **Resend:** verify the sending domain, enable receiving, add a webhook for `email.received` pointing to `https://<your-app>/api/webhooks/resend`, copy the signing secret to `RESEND_WEBHOOK_SECRET`, and set `REPLY_TO_ADDRESS` to the inbound address.
-5. **GitHub Actions:** add repo secrets `DATABASE_URL`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `RESEND_API_KEY`, `MAIL_FROM`, `REPLY_TO_ADDRESS`, `EMAIL_MODE`. For the hybrid dispatch, also set `GITHUB_REPO` and `GITHUB_DISPATCH_TOKEN` (fine-grained, `repository_dispatch` on this repo only) in Vercel.
-6. **External pinger** (e.g. cron-job.org): `POST https://<your-app>/api/tick` every minute with header `x-cron-secret: <CRON_SECRET>`. This is the reliable timer: GitHub schedules are best effort and free Vercel Cron runs at most once a day (`vercel.json` has a daily backup).
+3. **Vercel:** import the repo. Set every production env var from `.env.example` (`EMAIL_MODE=live` only once Gmail OAuth is set up). Deploys happen on every push.
+4. **Gmail (Google OAuth):** in Google Cloud Console enable the Gmail API, configure the OAuth consent screen, and create an OAuth client of type **Desktop app**. Then run `GOOGLE_CLIENT_ID=… GOOGLE_CLIENT_SECRET=… npm run google-auth`, sign in as the Gmail account that will send and receive, and copy the printed `GOOGLE_REFRESH_TOKEN` (scope `gmail.modify`). Set the three `GOOGLE_*` values and `MAIL_FROM="Glowleaf Partnerships <that-account@gmail.com>"`. While the consent screen is in *Testing* mode, add that account as a test user (refresh tokens expire after 7 days in Testing, so publish the app to *In production* for the assessment).
+5. **GitHub Actions:** add repo secrets `DATABASE_URL`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`, `MAIL_FROM`, `EMAIL_MODE`. For the hybrid dispatch, also set `GITHUB_REPO` and `GITHUB_DISPATCH_TOKEN` (fine-grained, `repository_dispatch` on this repo only) in Vercel.
+6. **External pinger** (e.g. cron-job.org): `POST https://<your-app>/api/tick` every minute with header `x-cron-secret: <CRON_SECRET>`. This is the reliable timer, and every tick also reads new creator replies from the Gmail inbox: GitHub schedules are best effort and free Vercel Cron runs at most once a day (`vercel.json` has a daily backup).
 7. Open the live URL in a private window: no login, `/api/health` returns `{"ok":true}`.
 
 ## API

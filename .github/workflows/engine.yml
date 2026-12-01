@@ -23,8 +23,9 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
           MAIL_FROM: ${{ secrets.MAIL_FROM }}
-          REPLY_TO_ADDRESS: ${{ secrets.REPLY_TO_ADDRESS }}
           EMAIL_MODE: ${{ secrets.EMAIL_MODE }}
           LIVE_SEND_ALLOWLIST: ${{ secrets.LIVE_SEND_ALLOWLIST }}

@@ -3,7 +3,6 @@ import { POST as upload } from "../app/api/upload/route";
 import { POST as validate } from "../app/api/validate/route";
 import { POST as inbound } from "../app/api/inbound/route";
 import { POST as tickRoute } from "../app/api/tick/route";
-import { POST as webhook } from "../app/api/webhooks/resend/route";
 import { GET as outboxRoute } from "../app/api/outbox/route";
 import { GET as summaryRoute } from "../app/api/batches/[id]/summary/route";
 import { GET as health } from "../app/api/health/route";
@@ -83,13 +82,6 @@ describe("exceptions never 500", () => {
     expect(ok.status).toBe(200);
     const bad = await tickRoute(new Request("http://t/api/tick", { method: "POST", headers: h, body: JSON.stringify({ fast_forward_seconds: "soon" }) }));
     expect(bad.status).toBe(422);
-  });
-  it("webhook: unconfigured 503, bad signature 401", async () => {
-    expect((await webhook(post("/api/webhooks/resend", {}))).status).toBe(503);
-    process.env.RESEND_API_KEY = "re_test"; process.env.RESEND_WEBHOOK_SECRET = "whsec_" + Buffer.from("secretsecretsecret").toString("base64");
-    const r = await webhook(new Request("http://t/api/webhooks/resend", { method: "POST", body: "{}", headers: { "svix-id": "x", "svix-timestamp": "1", "svix-signature": "v1,bad" } }));
-    expect(r.status).toBe(401);
-    delete process.env.RESEND_API_KEY; delete process.env.RESEND_WEBHOOK_SECRET;
   });
   it("summary 404 before sent, outbox validates batch id", async () => {
     const u = await (await upload(mp(good(2)))).json();
